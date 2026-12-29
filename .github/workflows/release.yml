@@ -43,6 +43,21 @@ jobs:
         run: |
           ./distribution/Build.ps1
           ./distribution/VerifyRelease.ps1 -Tag $env:GITHUB_REF_NAME
+      - name: Prepare portable GitHub filenames and checksums
+        shell: pwsh
+        run: |
+          # GitHub can strip non-ASCII characters from release filenames.
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $source = "release/川大选课程序-$version"
+          $prefix = "SCU-Course-Planner-$version"
+          New-Item -ItemType Directory -Path release/github | Out-Null
+          Copy-Item -LiteralPath "$source-手动安装.zip" -Destination "release/github/$prefix-Manual.zip"
+          Copy-Item -LiteralPath "$source-安装向导.exe" -Destination "release/github/$prefix-Setup.exe"
+          $lines = foreach ($name in @("$prefix-Manual.zip", "$prefix-Setup.exe")) {
+            $digest = (Get-FileHash -LiteralPath "release/github/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$digest  $name"
+          }
+          Set-Content -LiteralPath release/github/SHA256SUMS.txt -Value $lines -Encoding utf8NoBOM
       - name: Transfer only verified assets
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -51,9 +66,9 @@ jobs:
           retention-days: 1
           if-no-files-found: error
           path: |
-            release/川大选课程序-${{ steps.check.outputs.version }}-手动安装.zip
-            release/川大选课程序-${{ steps.check.outputs.version }}-安装向导.exe
-            release/SHA256SUMS.txt
+            release/github/SCU-Course-Planner-${{ steps.check.outputs.version }}-Manual.zip
+            release/github/SCU-Course-Planner-${{ steps.check.outputs.version }}-Setup.exe
+            release/github/SHA256SUMS.txt
 
   publish:
     needs: build
@@ -79,8 +94,8 @@ jobs:
           $tag = $env:GITHUB_REF_NAME
           if ($tag -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag.' }
           $version = $tag.Substring(1)
-          $prefix = "川大选课程序-$version"
-          $files = @("release/$prefix-手动安装.zip", "release/$prefix-安装向导.exe", 'release/SHA256SUMS.txt')
+          $prefix = "SCU-Course-Planner-$version"
+          $files = @("release/$prefix-Manual.zip", "release/$prefix-Setup.exe", 'release/SHA256SUMS.txt')
           $digests = @{}
           foreach ($file in $files) {
             $digests[(Split-Path -Leaf $file)] = 'sha256:' + (Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant()
@@ -93,7 +108,7 @@ jobs:
           }
           $commit = gh api "$repo/commits/$tag" --jq '.sha'
           if ($commit -cne $env:GITHUB_SHA) { throw 'The tag no longer points to this build.' }
-          $notes = 'Windows 用户可下载「安装向导.exe」，也可解压「手动安装.zip」并打开「先读我.html」。两种方式任选其一。请在使用前阅读仓库说明并核对 SHA256SUMS.txt。'
+          $notes = '建议下载 Manual.zip，全部解压并打开「先读我.html」。Windows 用户也可选用安装向导 Setup.exe（未签名）。二选一即可，均需在 Edge 手动加载一次扩展。请在使用前阅读仓库说明并核对 SHA256SUMS.txt。'
           gh release create $tag @files --verify-tag --draft --title "川大选课程序 $tag" --notes $notes
           $id = gh release view $tag --json databaseId --jq '.databaseId'
           $draft = gh api "$repo/releases/$id" | ConvertFrom-Json
