@@ -1,7 +1,7 @@
 {
   "name": "川大选课程序",
   "description": "提前排好教学班或选择类别，到点由 Edge 打开川大自由选课，核对校区和课表后提交一门。",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "manifest_version": 3,
   "permissions": ["storage", "alarms"],
   "action": { "default_title": "打开川大选课程序" },
