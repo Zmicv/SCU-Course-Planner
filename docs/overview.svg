@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="385" viewBox="0 0 1120 385" role="img" aria-labelledby="title description" lang="zh-CN">
+  <title id="title">川大选课程序 · 预约自由选课示例</title>
+  <desc id="description">在江安校区选择教学班 900000001_02，可上课时间为周二、周四，已开启冲突检查。距离上午十点开放还有四分十八秒，可先只读演练或核对并预约。</desc>
+  <defs>
+    <radialGradient id="sky" cx="96%" cy="0%" r="100%" gradientTransform="translate(0 -.05) scale(1 1.9)">
+      <stop stop-color="#365fba"/>
+      <stop offset=".43" stop-color="#203e77"/>
+      <stop offset=".72" stop-color="#182f57"/>
+      <stop offset="1" stop-color="#132641"/>
+    </radialGradient>
+    <clipPath id="monitor"><rect x="674" y="84" width="418" height="177" rx="18"/></clipPath>
+    <style>
+      text { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-size: 18px; fill: #16263f }
+      .brand { font-weight: 700; font-size: 26px; letter-spacing: .5px }
+      .title { font-size: 21px; font-weight: 650 }
+      .muted { fill: #546681 }
+      .field { fill: #fff; stroke: #d4ddea; stroke-width: 1.25 }
+      .mono { font-family: Consolas, "SFMono-Regular", "Liberation Mono", "DejaVu Sans Mono", monospace; font-size: 21px }
+      .strong { font-weight: 600 }
+      .blue { fill: #244ccc; font-weight: 600 }
+      .day { fill: #eef3ff; stroke: #aec3fc }
+      .icon { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+      .clock { fill: white; font-size: 49px; font-weight: 600; letter-spacing: 1px }
+      .light { fill: #d7e5ff }
+    </style>
+  </defs>
+
+  <rect width="1120" height="385" rx="24" fill="#f4f6fa"/>
+  <g transform="translate(28 22)">
+    <rect width="40" height="40" rx="11" fill="#315be8"/>
+    <g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="10" width="22" height="22" rx="4"/>
+      <path d="M14 7v6m12-6v6M9 17h22"/>
+      <path d="m15 24 3 3 7-6" stroke="#abf3dc"/>
+    </g>
+  </g>
+  <text x="82" y="51" class="brand">川大选课程序</text>
+  <path d="M265 31v23" stroke="#cdd7e5" stroke-width="1.5"/>
+  <text x="285" y="49" class="muted">预约计划示例</text>
+  <text x="968" y="49" text-anchor="end" class="muted">本机时间</text>
+  <text x="1092" y="50" text-anchor="end" class="mono strong">09:55:42</text>
+
+  <rect x="28" y="84" width="626" height="273" rx="18" fill="#fff" stroke="#dfe5ef"/>
+  <g transform="translate(53 109) scale(1.15)" class="icon" stroke="#315be8">
+    <path d="m2 9 10-5 10 5-10 5L2 9ZM6 11v6q6 5 12 0v-6M22 9v7"/>
+  </g>
+  <text x="91" y="131" class="title">选课目标</text>
+  <rect x="365" y="101" width="263" height="43" rx="10" fill="#edf1f7"/>
+  <rect x="369" y="105" width="128" height="35" rx="7" fill="white" stroke="#dfe5ef"/>
+  <text x="433" y="129" text-anchor="middle" class="blue">指定教学班</text>
+  <text x="562" y="129" text-anchor="middle" class="muted">按类别捡漏</text>
+
+  <text x="54" y="173" class="muted">教学班编号</text>
+  <text x="358" y="173" class="muted">校区或教学楼</text>
+  <rect class="field" x="54" y="184" width="286" height="44" rx="9"/>
+  <rect class="field" x="358" y="184" width="270" height="44" rx="9"/>
+  <text x="69" y="213" class="mono">900000001_02</text>
+  <text x="374" y="213">江安</text>
+  <path d="M54 247H628" stroke="#e2e7f0"/>
+  <text x="54" y="279" class="muted">可上课的星期</text>
+  <rect x="455" y="262" width="20" height="20" rx="5" fill="#315be8"/>
+  <path d="m460 272 3.5 3.5 6.5-7" class="icon" stroke="white"/>
+  <text x="628" y="279" text-anchor="end">避开已有课表冲突</text>
+  <g transform="translate(54 294)" text-anchor="middle">
+    <rect class="field" width="74" height="40" rx="8"/>
+    <rect class="day" x="83.33" width="74" height="40" rx="8"/>
+    <rect class="field" x="166.67" width="74" height="40" rx="8"/>
+    <rect class="day" x="250" width="74" height="40" rx="8"/>
+    <rect class="field" x="333.33" width="74" height="40" rx="8"/>
+    <rect class="field" x="416.67" width="74" height="40" rx="8"/>
+    <rect class="field" x="500" width="74" height="40" rx="8"/>
+    <text x="37" y="27" class="muted">周一</text>
+    <text x="120.33" y="27" class="blue">周二</text>
+    <text x="203.67" y="27" class="muted">周三</text>
+    <text x="287" y="27" class="blue">周四</text>
+    <text x="370.33" y="27" class="muted">周五</text>
+    <text x="453.67" y="27" class="muted">周六</text>
+    <text x="537" y="27" class="muted">周日</text>
+  </g>
+
+  <g clip-path="url(#monitor)">
+    <rect x="674" y="84" width="418" height="177" fill="url(#sky)"/>
+    <g transform="translate(1063 172)" fill="none" stroke="#bcd5ff">
+      <g opacity=".26">
+        <circle r="125"/>
+        <circle r="111"/>
+        <circle r="75"/>
+        <circle r="52"/>
+        <path d="M0-87V87M-87 0H87"/>
+      </g>
+      <circle r="100" stroke-width="7" stroke-dasharray="1.4 9.072" opacity=".47"/>
+      <circle r="97" stroke-width="13" stroke-dasharray="2 48.79" opacity=".7"/>
+      <g transform="rotate(-48)">
+        <path d="M0 14V-100" stroke="#abf3dc" stroke-width="2" stroke-linecap="round"/>
+        <circle cy="-111" r="9" fill="#abf3dc" opacity=".22" stroke="none"/>
+        <circle cy="-111" r="4.2" fill="#abf3dc" stroke="none"/>
+      </g>
+      <circle r="4.5" fill="#e3f1ff" stroke="none"/>
+    </g>
+    <text x="702" y="128" class="light">距离开放</text>
+    <text x="699" y="188" class="mono clock">00:04:18</text>
+    <text x="702" y="231" class="light">今天 10:00:00 开始</text>
+  </g>
+  <rect x="674" y="277" width="418" height="80" rx="18" fill="#fff" stroke="#dfe5ef"/>
+  <rect x="690" y="293" width="158" height="48" rx="10" class="field"/>
+  <path d="M718 309v16l13-8Z" class="icon" stroke="#526788"/>
+  <text x="744" y="324" class="strong">只读演练</text>
+  <rect x="860" y="293" width="216" height="48" rx="10" fill="#315be8"/>
+  <text x="953" y="324" text-anchor="middle" class="strong" style="fill:white">核对并预约</text>
+  <path d="M1012 317h18m-7-7 7 7-7 7" class="icon" stroke="white"/>
+</svg>
