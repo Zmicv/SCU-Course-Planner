@@ -161,21 +161,94 @@ internal static class Deployment
         throw new FileNotFoundException("未找到 Microsoft Edge。请先安装或修复 Edge，再创建桌面快捷方式。");
     }
 
-    private static bool Matches(dynamic shell, string path, string edge, string arguments, string icon)
+    // IShellLinkW and IPersistFile keep paths in UTF-16, independent of the
+    // Windows ANSI code page. The COM method order must match shobjidl_core.h.
+    [ComImport, Guid("000214F9-0000-0000-C000-000000000046")]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IShellLinkW
     {
-        dynamic link = null;
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int count, IntPtr data, uint flags);
+        void GetIDList(out IntPtr item);
+        void SetIDList(IntPtr item);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value, int count);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string value);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value, int count);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string value);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder value, int count);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string value);
+        void GetHotkey(out ushort key);
+        void SetHotkey(ushort key);
+        void GetShowCmd(out int command);
+        void SetShowCmd(int command);
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int count, out int index);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, uint reserved);
+        void Resolve(IntPtr hwnd, uint flags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+    }
+
+    private static IShellLinkW NewLink()
+    {
+        var clsid = new Guid("00021401-0000-0000-C000-000000000046");
+        return (IShellLinkW)Activator.CreateInstance(Type.GetTypeFromCLSID(clsid, true));
+    }
+
+    internal static void SaveLink(string path, string edge, string arguments, string icon)
+    {
+        var link = NewLink();
         try
         {
-            link = shell.CreateShortcut(path);
-            string location = link.IconLocation;
-            int comma = String.IsNullOrEmpty(location) ? -1 : location.LastIndexOf(',');
-            return String.Equals((string)link.TargetPath, edge, StringComparison.OrdinalIgnoreCase) &&
-                String.Equals((string)link.Arguments, arguments, StringComparison.Ordinal) &&
-                comma > 0 && location.Substring(comma + 1).Trim() == "0" &&
-                String.Equals(location.Substring(0, comma), icon, StringComparison.OrdinalIgnoreCase);
+            link.SetPath(edge);
+            link.SetArguments(arguments);
+            link.SetWorkingDirectory(Path.GetDirectoryName(edge));
+            link.SetIconLocation(icon, 0);
+            link.SetDescription("在 Microsoft Edge 中打开" + Product);
+            ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Save(path, true);
+        }
+        finally { Marshal.FinalReleaseComObject(link); }
+    }
+
+    internal sealed class ShortcutInfo
+    {
+        internal string Target, Arguments, Description, Icon, Directory;
+        internal int IconIndex;
+    }
+
+    internal static ShortcutInfo ReadLink(string path)
+    {
+        var link = NewLink();
+        try
+        {
+            ((System.Runtime.InteropServices.ComTypes.IPersistFile)link).Load(path, 0);
+            var data = new ShortcutInfo();
+            var buffer = new StringBuilder(32768);
+            link.GetPath(buffer, buffer.Capacity, IntPtr.Zero, 0);
+            data.Target = buffer.ToString();
+            link.GetArguments(buffer.Clear(), buffer.Capacity);
+            data.Arguments = buffer.ToString();
+            link.GetDescription(buffer.Clear(), buffer.Capacity);
+            data.Description = buffer.ToString();
+            link.GetWorkingDirectory(buffer.Clear(), buffer.Capacity);
+            data.Directory = buffer.ToString();
+            link.GetIconLocation(buffer.Clear(), buffer.Capacity, out data.IconIndex);
+            data.Icon = buffer.ToString();
+            return data;
+        }
+        finally { Marshal.FinalReleaseComObject(link); }
+    }
+
+    private static bool Matches(string path, string edge, string arguments, string icon)
+    {
+        try
+        {
+            var link = ReadLink(path);
+            return String.Equals(link.Target, edge, StringComparison.OrdinalIgnoreCase) &&
+                String.Equals(link.Arguments, arguments, StringComparison.Ordinal) &&
+                link.IconIndex == 0 && String.Equals(link.Icon, icon, StringComparison.OrdinalIgnoreCase);
         }
         catch (COMException) { return false; }
-        finally { if (link != null) Marshal.FinalReleaseComObject(link); }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
     }
 
     internal static string CreateShortcut(string desktop, string edgeExe, string extensionFolder)
@@ -194,10 +267,8 @@ internal static class Deployment
         if (!Regex.IsMatch(BuildInfo.ExtensionId, @"\A[a-p]{32}\z"))
             throw new InvalidDataException("安装包中的扩展编号无效。");
         string args = PlannerArguments;
-        dynamic shell = null;
         try
         {
-            shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
             for (int i = 1; i <= 100; i++)
             {
                 string name = Product + (i == 1 ? "" : " (" + i + ")") + ".lnk";
@@ -205,34 +276,24 @@ internal static class Deployment
                 var attr = Attributes(path);
                 if (attr.HasValue)
                 {
-                    if ((attr.Value & FileAttributes.Directory) == 0 && Matches(shell, path, edge, args, icon))
+                    if ((attr.Value & FileAttributes.Directory) == 0 && Matches(path, edge, args, icon))
                         return path;
                     continue;
                 }
-                // WSH Save can overwrite a link. Save to a private temporary name
+                // IPersistFile can overwrite a link. Save to a private temporary name
                 // and publish the verified shortcut with a non-replacing move.
                 string temp = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".lnk");
                 if (Attributes(temp).HasValue) throw new IOException("快捷方式临时文件名冲突，请重试。");
-                dynamic link = null;
                 try
                 {
-                    link = shell.CreateShortcut(temp);
-                    link.TargetPath = edge;
-                    link.Arguments = args;
-                    link.WorkingDirectory = Path.GetDirectoryName(edge);
-                    link.IconLocation = icon + ",0";
-                    link.Description = "在 Microsoft Edge 中打开" + Product;
-                    link.Save();
-                    Marshal.FinalReleaseComObject(link);
-                    link = null;
-                    if (!Matches(shell, temp, edge, args, icon)) throw new IOException("快捷方式验证失败，未写入桌面。");
+                    SaveLink(temp, edge, args, icon);
+                    if (!Matches(temp, edge, args, icon)) throw new IOException("快捷方式验证失败，未写入桌面。");
                     File.Move(temp, path);
                     temp = null;
                     return path;
                 }
                 finally
                 {
-                    if (link != null) Marshal.FinalReleaseComObject(link);
                     if (temp != null && File.Exists(temp)) File.Delete(temp);
                 }
             }
@@ -240,8 +301,7 @@ internal static class Deployment
         }
         catch (COMException e)
         {
-            throw new IOException("无法创建快捷方式。请检查 Windows 脚本宿主和桌面写入权限。", e);
+            throw new IOException("无法创建快捷方式。请检查桌面文件夹的写入权限。", e);
         }
-        finally { if (shell != null) Marshal.FinalReleaseComObject(shell); }
     }
 }

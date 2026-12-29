@@ -32,7 +32,7 @@ internal static class DeploymentTests
 
     private static string VerifyInstall(string root)
     {
-        string parent = Path.Combine(root, "安装目录 1");
+        string parent = Path.Combine(root, "安装目录 1 🎓");
         string version = Path.Combine(parent, BuildInfo.Version);
         string folder = Deployment.Install(parent);
         Check(folder == Path.Combine(version, "extension"), "安装目录不正确");
@@ -110,7 +110,7 @@ internal static class DeploymentTests
 
     private static void VerifyShortcut(string root, string extension)
     {
-        string desktop = Directory.CreateDirectory(Path.Combine(root, "测试桌面")).FullName;
+        string desktop = Directory.CreateDirectory(Path.Combine(root, "测试桌面 Ω 例 🎓")).FullName;
         string edge = Deployment.FindEdge();
         Check(File.Exists(edge) && Path.GetFileName(edge).Equals("msedge.exe", StringComparison.OrdinalIgnoreCase),
             "未找到 Edge 程序");
@@ -120,27 +120,17 @@ internal static class DeploymentTests
         Check(Deployment.CreateShortcut(desktop, edge, extension) == first &&
             File.ReadAllBytes(first).SequenceEqual(original), "重复创建快捷方式应复用已有文件");
 
-        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
-        dynamic link = null;
-        try
-        {
-            link = shell.CreateShortcut(first);
-            string arguments = "--app=\"chrome-extension://" + BuildInfo.ExtensionId + "/planner.html\" --window-size=1190,970";
-            string icon = Path.Combine(Directory.GetParent(extension).FullName, "planner.ico");
-            Check(String.Equals((string)link.TargetPath, edge, StringComparison.OrdinalIgnoreCase), "目标不是 Edge");
-            Check((string)link.Arguments == arguments, "启动参数不匹配");
-            Check((string)link.Description == "在 Microsoft Edge 中打开川大选课程序", "快捷方式描述不匹配");
-            Check(((string)link.IconLocation).Replace(", ", ",").Equals(icon + ",0", StringComparison.OrdinalIgnoreCase),
-                "图标路径不匹配");
-            // Simulate an unrelated existing Edge shortcut using only the test folder.
-            link.Arguments = "--new-window";
-            link.Save();
-        }
-        finally
-        {
-            if (link != null) Marshal.FinalReleaseComObject(link);
-            Marshal.FinalReleaseComObject(shell);
-        }
+        var link = Deployment.ReadLink(first);
+        string arguments = "--app=\"chrome-extension://" + BuildInfo.ExtensionId + "/planner.html\" --window-size=1190,970";
+        string icon = Path.Combine(Directory.GetParent(extension).FullName, "planner.ico");
+        Check(String.Equals(link.Target, edge, StringComparison.OrdinalIgnoreCase), "目标不是 Edge");
+        Check(String.Equals(link.Directory, Path.GetDirectoryName(edge), StringComparison.OrdinalIgnoreCase), "工作目录不匹配");
+        Check(link.Arguments == arguments, "启动参数不匹配");
+        Check(link.Description == "在 Microsoft Edge 中打开川大选课程序", "快捷方式描述不匹配");
+        Check(link.IconIndex == 0 && String.Equals(link.Icon, icon, StringComparison.OrdinalIgnoreCase),
+            "图标路径不匹配");
+        // Simulate an unrelated existing Edge shortcut using only the test folder.
+        Deployment.SaveLink(first, edge, "--new-window", icon);
         byte[] foreign = File.ReadAllBytes(first);
         string next = Deployment.CreateShortcut(desktop, edge, extension);
         Check(first != next && Path.GetDirectoryName(next) == desktop && File.Exists(next), "没有另取快捷方式名称");
