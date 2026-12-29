@@ -22,3 +22,8 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
+      - name: Test the installer with Unicode folders and verify the packages
+        shell: pwsh
+        run: |
+          ./distribution/Build.ps1
+          ./distribution/VerifyRelease.ps1
