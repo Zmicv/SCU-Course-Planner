@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>安装与使用 · 川大选课程序</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #16263f;
+      --blue: #315be8;
+      --muted: #556783;
+      --line: #dfe5ef;
+      --paper: #f4f6fa;
+      --teal: #007565;
+      font: 15px/1.7 "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    h1, h2, h3, p, body, ol { margin: 0 }
+    a { color: #234ccf; text-underline-offset: 3px }
+    a:hover { text-decoration: underline }
+    a, button, textarea, summary { outline-offset: 4px }
+    :focus-visible { outline: 2px solid var(--blue) }
+    .wrap { width: min(1080px, 100% - 64px); margin-inline: auto }
+    header { background: white; border-bottom: 1px solid var(--line) }
+    nav, .brand, .demo, .field, .copy, .flag { display: flex; align-items: center; gap: 10px }
+    nav { min-height: 72px; justify-content: space-between }
+    .brand { font-size: 19px; font-weight: 700; letter-spacing: .01em }
+    .version { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0 }
+    .demo { font-size: 14px; text-decoration: none; font-weight: 600; gap: 6px }
+    .demo svg { width: 17px; height: 17px }
+    main { padding: 31px 0 32px }
+    h1 { font-size: clamp(25px, 3.4vw, 33px); line-height: 1.35; letter-spacing: -.02em }
+    .intro { margin-top: 8px; color: var(--muted) }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.68fr) minmax(330px, 1fr);
+      gap: 22px;
+      margin: 23px 0;
+      align-items: start;
+    }
+    .sheet { background: white; border: 1px solid var(--line); border-radius: 16px }
+    .steps { list-style: none; padding: 27px 30px 28px; counter-reset: stage }
+    .steps li { padding-left: 51px; position: relative; counter-increment: stage }
+    .steps li + li { margin-top: 26px }
+    .steps li::before {
+      content: counter(stage);
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eaf0ff;
+      color: #224dcf;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .steps li:first-child::before { background: var(--blue); color: white }
+    .steps li:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 39px;
+      bottom: -19px;
+      left: 15px;
+      border-left: 2px solid #e1e8f8;
+    }
+    h2 { font-weight: 680; line-height: 1.65; font-size: 18px }
+    h3 { font-size: 15px }
+    .steps p, aside p { font-size: 14px; margin-top: 7px }
+    .steps p, .book p, details p, .small { color: var(--muted) }
+    .steps strong, .book strong { color: var(--ink); font-weight: 650 }
+    .field {
+      background: #f6f8fd;
+      border: 1px solid #dce4f4;
+      padding: 8px 9px 8px 14px;
+      border-radius: 10px;
+      margin-top: 13px;
+      gap: 12px;
+    }
+    textarea {
+      flex: 1;
+      min-width: 0;
+      resize: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 1px 0;
+      font: 14px/1.65 Consolas, "Microsoft YaHei UI", monospace;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .copy {
+      gap: 7px;
+      justify-content: center;
+      background: var(--blue);
+      color: white;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      border: 0;
+      padding: 8px 14px;
+      border-radius: 7px;
+      min-width: 105px;
+      line-height: 1.55;
+    }
+    .copy svg { width: 16px; height: 16px }
+    .copy:hover { background: #2047c7 }
+    .copy.ok { background: var(--teal) }
+    .copy:disabled { background: #e3e8f3; color: var(--muted); cursor: default }
+    .steps .small, .steps .notice, footer, details p { font-size: 13px }
+    .steps .notice { color: #8a4618 }
+    kbd { font: 600 .9em/1.7 "Segoe UI", sans-serif; color: var(--ink) }
+    aside { display: grid; gap: 17px }
+    aside section { padding: 23px 25px }
+    .rehearse { background: var(--ink); color: white; border: 0 }
+    .flag { color: #90e7d7; font-size: 13px; font-weight: 600; gap: 7px; margin-bottom: 8px }
+    .rehearse p { color: #d5dfef }
+    .rehearse strong { color: white }
+    .book { padding-bottom: 20px }
+    .book p + p { margin-top: 10px }
+    .book .note { color: var(--teal); border-top: 1px solid var(--line); padding-top: 13px; margin-top: 15px; font-size: 13px }
+    .more { border-top: 1px solid var(--line); padding: 20px 0 0 }
+    .questions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px }
+    details { min-width: 0 }
+    summary { font-weight: 650; font-size: 14px; cursor: pointer; padding: 3px 0 }
+    summary::marker { color: var(--blue) }
+    details p { margin: 8px 0 0 }
+    footer { margin-top: 20px; color: var(--muted) }
+    @media (max-width: 870px) {
+      .wrap { width: min(680px, 100% - 36px) }
+      .layout, .questions { grid-template-columns: minmax(0,1fr) }
+      .layout { gap: 16px }
+      .questions { gap: 10px }
+      .steps { padding: 22px 23px }
+    }
+    @media (max-width: 510px) {
+      nav { min-height: 62px }
+      main { padding-top: 24px }
+      .version { display: none }
+      .brand { font-size: 17px }
+      .demo { font-size: 13px }
+      .steps { padding: 20px }
+      .steps li { padding: 0 }
+      .steps h2 { padding-left: 42px; font-size: 17px; line-height: 32px }
+      .steps li::after { display: none }
+      .steps li + li { margin-top: 20px }
+      .field { display: block; padding: 10px }
+      textarea { width: 100%; margin-block: 2px 8px; display: block }
+      .copy { width: 100% }
+      aside section { padding: 20px }
+    }
+    @media print {
+      .layout { grid-template-columns: 1fr }
+      .rehearse, .rehearse p, .rehearse strong, .flag { color: var(--ink); background: white }
+      .steps li, aside section { break-inside: avoid }
+      .copy, .demo, footer { display: none }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="离线指南">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#315be8"/>
+          <g stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="10" width="22" height="22" rx="4"/>
+            <path d="M14 7v6m12-6v6M9 17h22"/>
+            <path d="m15 24 3 3 7-6" stroke="#a8f5e7"/>
+          </g>
+        </svg>
+        川大选课程序 <span class="version">v2.1.0</span>
+      </div>
+      <a class="demo" id="demo" href="./离线演示.html">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="10" cy="10" r="8"/><path d="M8.5 6.9 13 10l-4.5 3.1z" stroke-linejoin="round"/>
+        </svg>
+        试用离线演示
+      </a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <h1>把选课程序添加到 Edge</h1>
+    <p class="intro">这是 ZIP 版的手动安装步骤。已使用 Windows 安装向导的用户，按向导提示完成即可。</p>
+    <div class="layout">
+      <ol class="sheet steps" aria-label="手动安装步骤">
+        <li>
+          <h2>解压到固定位置</h2>
+          <p>右键点击 ZIP 文件，选择<strong>「全部解压」</strong>，再从解压后的文件夹打开本页。Edge 会从这里读取扩展，请保留文件夹和原路径。</p>
+          <p class="small">如果装过旧版，请先取消旧预约，关闭旧选课页并停用旧版扩展。</p>
+        </li>
+        <li>
+          <h2>打开扩展管理页</h2>
+          <p>复制下方地址。在你常用的 Edge 个人资料中新建标签页，粘贴到地址栏并回车，然后开启<strong>「开发人员模式」</strong>。</p>
+          <div class="field">
+            <textarea id="address" rows="1" readonly spellcheck="false" aria-label="Edge 扩展管理页地址">edge://extensions/</textarea>
+            <button class="copy" type="button" data-copy="address">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1" stroke-linejoin="round"/>
+              </svg><span>复制地址</span>
+            </button>
+          </div>
+          <p class="notice" id="addressNote" role="status" hidden></p>
+        </li>
+        <li>
+          <h2>加载 extension 文件夹</h2>
+          <p>点击<strong>「加载解压缩的扩展」</strong>。在文件夹窗口按 <kbd>Ctrl + L</kbd>，粘贴下方路径并回车，再点<strong>「选择文件夹」</strong>。</p>
+          <div class="field">
+            <textarea id="folder" rows="1" readonly spellcheck="false" aria-label="本机扩展文件夹路径">extension</textarea>
+            <button class="copy" type="button" data-copy="folder" disabled>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <rect x="7" y="7" width="10" height="10" rx="2"/><path d="M4 13H3V3h10v1" stroke-linejoin="round"/>
+              </svg><span>复制路径</span>
+            </button>
+          </div>
+          <p class="notice" id="folderNote" role="status" hidden></p>
+          <p class="small">也可以手动选择解压后的 <strong>extension</strong> 文件夹。打开后应能直接看到 manifest.json。</p>
+        </li>
+      </ol>
+      <aside aria-label="首次使用">
+        <section class="sheet rehearse">
+          <div class="flag">
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="8"/><path d="m6 10 2.7 2.8 5.3-5.5" stroke-linejoin="round"/>
+            </svg>
+            安装完成后
+          </div>
+          <h2>先做一次只读演练</h2>
+          <p>在同一 Edge 个人资料中登录教务系统，核对账号。点击工具栏「扩展」里的<strong>「川大选课程序」</strong>打开计划页。</p>
+          <p>填好目标，点击<strong>「只读演练」</strong>。5 秒后程序会打开教务系统并查询一次，只检查入口和查询结果，不勾选或提交课程。</p>
+        </section>
+        <section class="sheet book">
+          <h2>预约自动选课</h2>
+          <p>指定教学班时，每行填一个编号，例如 <strong>900000001_02</strong>，最多 12 个。按类别选课时，程序会选列表中首个符合条件的班，不限课程名。</p>
+          <p>按本机时间填写开放时刻，核对校区、星期、节次和课表冲突设置。点击<strong>「核对并预约」</strong>，再点<strong>「确认预约并自动提交」</strong>。</p>
+          <p>仅保存草稿不会启动。预约后请保持电脑联网、唤醒且 Edge 运行。登录失效、验证码或排队需要你手动处理。</p>
+          <p class="note">每次预约最多提交一门。请在教务系统核对选课结果。</p>
+        </section>
+      </aside>
+    </div>
+    <section class="more" aria-label="常见问题">
+      <div class="questions">
+        <details>
+          <summary>找不到扩展或打不开计划页？</summary>
+          <p>在扩展管理页确认「川大选课程序」已启用，切换回加载扩展时的 Edge 个人资料，再点击扩展图标。手动安装版不创建桌面快捷方式。</p>
+        </details>
+        <details>
+          <summary>怎样停止预约或检查冲突？</summary>
+          <p>重新打开计划页，点击「取消预约」或「停止任务」。停止只影响后续动作，已提交的课程需要在教务系统核实。课表冲突按星期和节次检查，不区分单双周。</p>
+        </details>
+        <details>
+          <summary>数据保存在哪里？怎样卸载？</summary>
+          <p>草稿、偏好和任务状态保存在本机 Edge 个人资料中。扩展不保存密码。先停止预约、关闭选课页，在扩展管理页选择「移除」，再清理对应文件夹和桌面快捷方式。</p>
+        </details>
+      </div>
+    </section>
+    <footer>非官方工具。请遵守学校的选课规定。如想离线熟悉操作，可使用右上角的演示页，演示数据均为虚构。</footer>
+  </main>
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      const folder = byId("folder");
+      const copyFolder = document.querySelector('[data-copy="folder"]');
+      const fromSource = /\/distribution\/guide\.html$/i.test(location.pathname);
+      if (fromSource) byId("demo").href = "../demo/index.html";
+
+      function notice(id, message) {
+        const hint = byId(id + "Note");
+        hint.textContent = message;
+        hint.hidden = !message;
+      }
+
+      if (location.protocol === "file:") {
+        try {
+          const url = new URL(fromSource ? "../extension/" : "./extension/", location.href);
+          const path = decodeURIComponent(url.pathname).replace(/\/$/, "");
+          if (url.hostname) folder.value = "\\\\" + url.hostname + path.replaceAll("/", "\\");
+          else if (/^\/[A-Za-z]:\//.test(path)) folder.value = path.slice(1).replaceAll("/", "\\");
+          else folder.value = path.startsWith("//") ? path.replaceAll("/", "\\") : path;
+          copyFolder.disabled = false;
+        } catch {
+          notice("folder", "无法读取文件夹路径，请手动选择 extension 文件夹。");
+        }
+      } else {
+        notice("folder", "请先解压到本机，再从文件夹打开本页以复制完整路径。");
+      }
+
+      function resize() {
+        for (const field of document.querySelectorAll("textarea")) {
+          field.style.height = "auto";
+          field.style.height = field.scrollHeight + "px";
+        }
+      }
+      resize();
+      window.addEventListener("resize", resize);
+      for (const button of document.querySelectorAll("[data-copy]")) {
+        const id = button.dataset.copy;
+        const field = byId(id);
+        const label = button.querySelector("span");
+        const title = label.textContent;
+        let reset;
+        button.addEventListener("click", async () => {
+          clearTimeout(reset);
+          let copied = false;
+          try {
+            await navigator.clipboard.writeText(field.value);
+            copied = true;
+          } catch {
+            field.focus();
+            field.select();
+            try { copied = document.execCommand("copy"); } catch { /* Keep selection for a manual copy. */ }
+          }
+          notice(id, copied ? "" : "内容已选中，请按 Ctrl + C 复制。");
+          button.classList.toggle("ok", copied);
+          label.textContent = copied ? "已复制" : title;
+          reset = setTimeout(() => {
+            button.classList.remove("ok");
+            label.textContent = title;
+          }, 2000);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
