@@ -1,0 +1,18 @@
+{
+  "name": "川大选课程序",
+  "description": "提前排好教学班或选择类别，到点由 Edge 打开川大自由选课，核对校区和课表后提交一门。",
+  "version": "2.1.0",
+  "manifest_version": 3,
+  "permissions": ["storage", "alarms"],
+  "action": { "default_title": "打开川大选课程序" },
+  "options_page": "planner.html",
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [{
+    "matches": [
+      "http://zhjw.scu.edu.cn/student/courseSelect/courseSelect/index*",
+      "https://zhjw.scu.edu.cn/student/courseSelect/courseSelect/index*"
+    ],
+    "run_at": "document_idle",
+    "js": ["confirm.js", "reader.js", "schedule.js", "runner.js", "prepare.js", "panel.js", "launch.js"]
+  }]
+}
